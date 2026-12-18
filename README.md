@@ -61,7 +61,9 @@ Snakemake implementation of the JGI DAP-seq analysis pipeline. Runs on SLURM clu
 
 ## Setup
 
-Install [Pixi](https://pixi.sh):
+> **Zhuzhu and Ronan: the pipeline is already installed.** The shared checkout at `/project/zhuzhuzhang/DAP-Seq_pipeline_new` already has the pixi environment and the container (`apptainer_build/dapseq.sif`). You don't need to build anything. Copy `config.yaml` to your own location, fill it in, and go to [Running](#running). The one thing you may need is the `pixi` command itself: if `pixi --version` fails, install it once with the command below.
+
+Everyone else: install [Pixi](https://pixi.sh), then build the container (see [The container image](#the-container-image)):
 
 ```sh
 curl -fsSL https://pixi.sh/install.sh | sh
@@ -71,13 +73,41 @@ curl -fsSL https://pixi.sh/install.sh | sh
 
 ### HPC (SLURM cluster)
 
+There are two ways to start a run. **Either way, every pipeline step runs as its own SLURM job on a compute node.** The only difference is where the Snakemake *controller* runs: the lightweight process that submits those jobs and waits for them.
+
+#### Option 1 (recommended): submit the controller as a SLURM job
+
+From the repo root:
+
 ```sh
+cd /project/zhuzhuzhang/DAP-Seq_pipeline_new
+sbatch run_pipeline.sbatch /path/to/your/config.yaml [extra snakemake args]
+```
+
+The controller then runs on a compute node too, so you can log out and the run keeps going. `sbatch` prints the job ID (`Submitted batch job 12345678`). The controller's log is `snakemake-<jobid>.log` in the repo root. To follow it live:
+
+```sh
+tail -f snakemake-12345678.log
+```
+
+Press `Ctrl-C` to stop following; this does not stop the pipeline. To check on the controller and the step jobs it has submitted, use `squeue -u $USER`. To cancel the whole run, `scancel` the controller job (`dapseq-snakemake`).
+
+The script loads Apptainer, runs Snakemake through pixi with the SLURM profile, and passes `--rerun-incomplete`. It requests 36 hours (the caslake maximum); if that runs out, submit the same command again and the run resumes. It adds `profiles/site` after `profiles/slurm` when that folder exists (see **Site profile** below). The `#SBATCH` lines at the top hold the lab's account and partition; override them at submission instead of editing the script, e.g. `sbatch --account=pi-yourlab run_pipeline.sbatch ...`.
+
+#### Option 2: run the controller on the login node
+
+```sh
+cd /project/zhuzhuzhang/DAP-Seq_pipeline_new
 module load apptainer
 pixi shell --frozen # activates the environment
 snakemake --profile profiles/slurm --configfile /path/to/your/config.yaml
 ```
 
-**The container image.** Every job runs inside `apptainer_build/dapseq.sif`, which is not in git. Build it once in the checkout you run from:
+The controller runs in your terminal, but it still sends every step to the compute nodes; nothing heavy runs on the login node. Progress prints directly to the terminal. The catch is that the run stops if your session ends (you log out, or the connection drops), so use Option 1 for anything long, or start it inside `tmux`/`screen`.
+
+#### The container image
+
+Every job runs inside `apptainer_build/dapseq.sif`, which is not in git. (Already built in the lab's shared checkout.) To build it in your own checkout:
 
 ```sh
 module load apptainer
@@ -98,14 +128,6 @@ snakemake --profile profiles/slurm --profile profiles/site --configfile /path/to
 ```
 
 The later profile wins, one top-level key at a time: a key set in the site profile replaces that whole key from `profiles/slurm`, so `default-resources` must list all its entries, not just the account. `git pull` never touches `profiles/site`.
-
-To keep the run going after you log out, submit the Snakemake controller itself as a SLURM job from the repo root:
-
-```sh
-sbatch run_pipeline.sbatch /path/to/your/config.yaml [extra snakemake args]
-```
-
-It loads Apptainer, runs Snakemake through pixi with the SLURM profile, and writes its log to `snakemake-<jobid>.log`. It requests 36 hours (the caslake maximum); if that runs out, submit the same command again and the run resumes. It adds `profiles/site` after `profiles/slurm` when that folder exists. The `#SBATCH` lines at the top hold the lab's account and partition; override them at submission instead of editing the script, e.g. `sbatch --account=pi-yourlab run_pipeline.sbatch ...`.
 
 ### Local workstation
 
