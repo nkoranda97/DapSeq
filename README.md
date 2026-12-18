@@ -90,6 +90,14 @@ To rebuild in a shared checkout, build to a new name and rename it over the old 
 
 **The profile holds the lab's values.** `profiles/slurm/config.yaml` ships the lab's SLURM account (`slurm_account`), partition (`slurm_partition`) and container binds (`apptainer-args`). Another group must change those three settings; the binds must cover every data and output path outside `$HOME`. They are not experiment-config keys.
 
+To keep the run going after you log out, submit the Snakemake controller itself as a SLURM job from the repo root:
+
+```sh
+sbatch run_pipeline.sbatch /path/to/your/config.yaml [extra snakemake args]
+```
+
+It loads Apptainer, runs Snakemake through pixi with the SLURM profile, and writes its log to `snakemake-<jobid>.log`. It requests 36 hours (the caslake maximum); if that runs out, submit the same command again and the run resumes. Edit the `#SBATCH` lines at the top of the script if you use a different account or partition.
+
 ### Local workstation
 
 Build the Apptainer SIF once (requires Apptainer, which is not part of the pixi environment). The build installs exactly the versions in `apptainer_build/pixi.lock`; after editing `apptainer_build/pixi.toml`, run `pixi lock --manifest-path apptainer_build/pixi.toml` first:

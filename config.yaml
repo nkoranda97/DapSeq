@@ -115,4 +115,4 @@ aligner: bowtie2  # bowtie2 | bwa_mem2
 # resources:                    # per-rule SLURM limits; defaults suit the cluster
 #   meme:
 #     mem_mb: 16000
-#     runtime: 120
+#     runtime: 240

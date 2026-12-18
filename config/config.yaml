@@ -122,61 +122,61 @@ db_path: null  # null uses the default (pipeline_db.db in repo root)
 resources:
   bowtie2_index:
     mem_mb: 64000
-    runtime: 60
+    runtime: 240
   bwa_mem2_index:
     mem_mb: 64000
-    runtime: 120
+    runtime: 240
   bwa_mem2_align:
     mem_mb: 64000
-    runtime: 120
+    runtime: 240
   trim_align:
     mem_mb: 64000
-    runtime: 120
+    runtime: 240
   fastqc:
     mem_mb: 16000
-    runtime: 30
+    runtime: 240
   multiqc:
     mem_mb: 8000
-    runtime: 30
+    runtime: 240
   bamcompare:
     mem_mb: 8000
-    runtime: 60
+    runtime: 240
   macs3:
     mem_mb: 32000
-    runtime: 60
+    runtime: 240
   filter_peaks:
     mem_mb: 8000
-    runtime: 10
+    runtime: 240
   blacklist_filter_peaks:
     mem_mb: 8000
-    runtime: 10
+    runtime: 240
   rmsk_filter_peaks:
     mem_mb: 8000
-    runtime: 30
+    runtime: 240
   narrow_peak_to_fasta:
     mem_mb: 8000
-    runtime: 30
+    runtime: 240
   logo:            # factorbook_logo, meme_logo_summits, meme_logo_peaks
     mem_mb: 4000
-    runtime: 20
+    runtime: 240
   meme:
     mem_mb: 16000
-    runtime: 120
+    runtime: 240
   fimo:
     mem_mb: 16000
-    runtime: 60
+    runtime: 240
   alignment_stats:
     mem_mb: 8000
-    runtime: 30
+    runtime: 240
   sample_stats:
     mem_mb: 8000
-    runtime: 60
+    runtime: 240
   update_db:
     mem_mb: 8000
-    runtime: 5
+    runtime: 240
   homer_annotate:
     mem_mb: 16000
-    runtime: 30
+    runtime: 240
   report:
     mem_mb: 16000
-    runtime: 30
+    runtime: 240
