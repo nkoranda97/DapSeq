@@ -88,7 +88,16 @@ Building needs root, `--fakeroot`, or an Apptainer set up for unprivileged build
 
 To rebuild in a shared checkout, build to a new name and rename it over the old file: `apptainer build apptainer_build/dapseq.sif.new apptainer_build/dapseq.def && mv apptainer_build/dapseq.sif.new apptainer_build/dapseq.sif`. The old image stays whole until the new one is complete, and jobs that already started keep the image they opened. Rebuild between runs: jobs that start after the rename use the new image, so a run spanning a rebuild would mix two images.
 
-**The profile holds the lab's values.** `profiles/slurm/config.yaml` ships the lab's SLURM account (`slurm_account`), partition (`slurm_partition`) and container binds (`apptainer-args`). Another group must change those three settings; the binds must cover every data and output path outside `$HOME`. They are not experiment-config keys.
+**The profile holds the lab's values.** `profiles/slurm/config.yaml` ships the lab's SLURM account (`slurm_account`), partition (`slurm_partition`) and container binds (`apptainer-args`). Another group must change those three settings, preferably in a site profile (below) rather than in the tracked file; the binds must cover every data and output path outside `$HOME`. They are not experiment-config keys.
+
+**Site profile.** To change profile settings for one installation without editing tracked files, copy `profiles/site.example` to `profiles/site` (gitignored), edit it, and add it after the SLURM profile:
+
+```sh
+cp -r profiles/site.example profiles/site
+snakemake --profile profiles/slurm --profile profiles/site --configfile /path/to/your/config.yaml
+```
+
+The later profile wins, one top-level key at a time: a key set in the site profile replaces that whole key from `profiles/slurm`, so `default-resources` must list all its entries, not just the account. `git pull` never touches `profiles/site`.
 
 To keep the run going after you log out, submit the Snakemake controller itself as a SLURM job from the repo root:
 
@@ -96,7 +105,7 @@ To keep the run going after you log out, submit the Snakemake controller itself 
 sbatch run_pipeline.sbatch /path/to/your/config.yaml [extra snakemake args]
 ```
 
-It loads Apptainer, runs Snakemake through pixi with the SLURM profile, and writes its log to `snakemake-<jobid>.log`. It requests 36 hours (the caslake maximum); if that runs out, submit the same command again and the run resumes. Edit the `#SBATCH` lines at the top of the script if you use a different account or partition.
+It loads Apptainer, runs Snakemake through pixi with the SLURM profile, and writes its log to `snakemake-<jobid>.log`. It requests 36 hours (the caslake maximum); if that runs out, submit the same command again and the run resumes. It adds `profiles/site` after `profiles/slurm` when that folder exists. The `#SBATCH` lines at the top hold the lab's account and partition; override them at submission instead of editing the script, e.g. `sbatch --account=pi-yourlab run_pipeline.sbatch ...`.
 
 ### Local workstation
 
