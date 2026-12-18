@@ -10,6 +10,10 @@
 #   sbatch run_pipeline.sbatch my_config.yaml
 #   sbatch run_pipeline.sbatch my_config.yaml --forcerun fimo
 #   sbatch --time=12:00:00 run_pipeline.sbatch my_config.yaml   # override a header value
+#   sbatch --account=pi-yourlab run_pipeline.sbatch my_config.yaml   # another lab's account
+#
+# If profiles/site/ exists (see profiles/site.example), it is added after
+# profiles/slurm, so its settings win.
 #
 # Controller log: snakemake-<jobid>.log in the repo root.
 # If the controller hits its time limit, submit again with the same command:
@@ -55,12 +59,18 @@ echo "Controller job ${SLURM_JOB_ID:-?} on $(hostname), started $(date)"
 echo "Repo: $PWD ($(git describe --always --dirty 2>/dev/null || echo unknown))"
 echo "Config: $configfile"
 
+profiles=(--profile profiles/slurm)
+if [[ -d profiles/site ]]; then
+    profiles+=(--profile profiles/site)
+fi
+echo "Profiles: ${profiles[*]}"
+
 # Rule jobs are submitted with --export=ALL. Drop this job's SLURM_* variables
 # so they do not leak into those submissions (e.g. this job's 8G/1-CPU limits).
 while IFS= read -r var; do unset "$var"; done < <(compgen -e | grep '^SLURM_' || true)
 
 "$pixi_bin" run --frozen snakemake \
-    --profile profiles/slurm \
+    "${profiles[@]}" \
     --configfile "$configfile" \
     --rerun-incomplete \
     "$@"

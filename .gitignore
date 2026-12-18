@@ -35,3 +35,6 @@ blacklist/rmsk.txt.gz
 
 # Controller logs from run_pipeline.sbatch
 snakemake-*.log
+
+# Site overrides for the SLURM profile (copy profiles/site.example)
+profiles/site/

@@ -1,0 +1,24 @@
+# Site overrides for the SLURM profile, kept out of git.
+#
+# Copy this folder to profiles/site/ (gitignored) and edit it:
+#   cp -r profiles/site.example profiles/site
+# Then add it after the SLURM profile; the later profile wins:
+#   snakemake --profile profiles/slurm --profile profiles/site --configfile ...
+# run_pipeline.sbatch adds profiles/site itself when the folder exists.
+#
+# Snakemake merges profiles one top-level key at a time. A key set here
+# replaces the whole key from profiles/slurm, so default-resources must list
+# every entry (mem_mb, runtime, partition, account), not just the one you change.
+# Delete any key you don't need to change.
+
+default-resources:
+  mem_mb: 8000
+  runtime: 240          # minutes
+  slurm_partition: "caslake"
+  slurm_account: "pi-yourlab"
+
+# Container binds: every data and output path outside $HOME.
+# apptainer-args: "--bind /project/pi-yourlab,/scratch/yourlab"
+
+# Requeue a job when its node fails (NODE_FAIL) instead of failing it.
+# slurm-requeue: true
