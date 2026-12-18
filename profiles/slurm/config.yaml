@@ -7,6 +7,11 @@ executor: slurm
 # Maximum number of jobs submitted to SLURM at once
 jobs: 100
 
+# Resubmit a failed job once before giving up. Covers transient failures such
+# as the race on .snakemake/iocache/latest.pkl when many jobs start together.
+# A real error still fails on the second attempt.
+retries: 1
+
 # Run every rule inside the container declared in the Snakefile
 use-apptainer: true
 
@@ -19,6 +24,6 @@ apptainer-args: "--bind /project/zhuzhuzhang,/project/gzy8899"
 # Set slurm_partition and slurm_account to your cluster values before first use.
 default-resources:
   mem_mb: 8000
-  runtime: 120          # minutes
+  runtime: 240          # minutes
   slurm_partition: "caslake"    # e.g. caslake
   slurm_account: "pi-zhuzhuzhang"      # e.g. pi-yourlab
